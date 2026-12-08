@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wallet · Bảng Quản trị Hệ thống</title>
+  <style>
+    :root {
+      /* Đúng 100% bảng màu Root Pastel Blue của My Wallet */
+      --bg: #F0F6FD;
+      --bg-secondary: #E2EEFA;
+      --surface: #FFFFFF;
+      --surface-soft: #EBF4FC;
+      --border: #D4E5F7;
+      --border-strong: #A5CDF1;
+      --text: #0F172A;
+      --text-2: #334155;
+      --muted: #475569;
+      --primary: #3B82F6;
+      --primary-deep: #2563EB;
+      --primary-light: #60A5FA;
+      --primary-tint: #D0EAFB;
+      --green: #059669;
+      --green-bg: #ECFDF5;
+      --green-bd: #A7F3D0;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-bd: #FDE68A;
+      --red: #E11D48;
+      --red-bg: #FFF1F2;
+      --red-bd: #FECDD3;
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+    button, input, select { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* ================= LOGIN ================= */
+    .login-screen { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+    .login-box { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.08); }
+    .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .login-title { font-size: 17px; font-weight: 700; margin: 0; color: var(--text); }
+    .login-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+    .input, select { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; transition: border-color .12s, background-color .12s; }
+    .input:focus, select:focus { border-color: var(--primary); background: var(--surface); outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14); }
+
+    .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color .12s, border-color .12s, color .12s; white-space: nowrap; }
+    .btn-sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #2563EB; }
+    .btn-ghost { background: var(--surface); color: var(--text-2); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-soft); }
+    .btn-danger-soft { background: var(--surface); color: var(--red); border-color: var(--red-bd); }
+    .btn-danger-soft:hover { background: var(--red-bg); }
+    .btn-warn-soft { background: var(--surface); color: var(--amber); border-color: var(--amber-bd); }
+    .btn-warn-soft:hover { background: var(--amber-bg); }
+
+    .login-demo { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+    .err-box { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); font-size: 12.5px; }
+
+    /* ================= SHELL ================= */
+    .shell { display: flex; min-height: 100dvh; background: var(--bg); }
+
+    .sidebar { width: 238px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 16px 12px; position: sticky; top: 0; height: 100dvh; }
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .sb-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .sb-env { font-size: 11.5px; color: var(--primary); font-weight: 600; }
+
+    .nav-group-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 6px 10px; }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item { width: 100%; border: 0; background: transparent; padding: 9px 11px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; color: var(--text-2); font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left; transition: background-color .12s, color .12s; }
+    .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-item.active { background: var(--primary-tint); color: var(--primary); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 9px; }
+    .nav-count { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--bg); color: var(--text-2); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .nav-item.active .nav-count { background: var(--surface); color: var(--primary); border-color: var(--border-strong); }
+
+    .sb-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .sys-health { font-size: 12px; color: var(--text-2); padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .sys-row { display: flex; justify-content: space-between; align-items: center; }
+    .sys-ok { color: var(--green); font-weight: 600; }
+    .sb-user { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; }
+    .sb-user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .sb-user-role { font-size: 11.5px; color: var(--primary); font-weight: 600; }
+
+    /* Main Workspace */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar { height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .page-heading { font-size: 16px; font-weight: 700; margin: 0; white-space: nowrap; color: var(--text); }
+
+    /* Non-technical Client-to-Server Inline Status Pill */
+    .c2s-inline { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c2s-sep { color: var(--primary); font-weight: 700; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .live-btn { height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--green-bd); background: var(--green-bg); color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .live-btn.paused { border-color: var(--border); background: var(--bg); color: var(--muted); }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
+    .live-btn:not(.paused) .dot-live { animation: pulse 1.8s infinite; }
+    .live-btn.paused .dot-live { background: #64748B; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) {
+      .live-btn:not(.paused) .dot-live { animation: none; }
+      .log-flash { animation: none !important; }
+    }
+
+    .content { padding: 20px 24px 36px; max-width: 1280px; width: 100%; }
+
+    /* Root Pastel KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 18px; overflow: hidden; }
+    .kpi-cell { padding: 15px 18px; border-right: 1px solid var(--border); }
+    .kpi-cell:last-child { border-right: 0; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 23px; font-weight: 700; color: var(--text); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Surface Panel */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .panel-bar { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--surface); }
+    .panel-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Segmented Tabs (Root Pastel Pill Style) */
+    .seg-pills { display: inline-flex; background: var(--bg-secondary); padding: 3px; border-radius: 10px; gap: 3px; flex-wrap: wrap; }
+    .seg-btn { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .12s; }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--primary); color: #FFFFFF; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25); }
+    .seg-cnt { font-size: 11px; padding: 0 6px; border-radius: 99px; background: rgba(255,255,255,0.65); color: var(--text-2); }
+    .seg-btn.active .seg-cnt { background: rgba(255,255,255,0.25); color: #FFFFFF; }
+
+    .search-input { height: 34px; width: 220px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); font-size: 12.5px; background: var(--bg); color: var(--text); }
+    .search-input:focus { background: var(--surface); border-color: var(--primary); outline: none; }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 11px 16px; font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--surface-soft); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 16px; border-bottom: 1px solid #EEF4FA; vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: var(--bg); }
+
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .t-green { background: var(--green-bg); color: var(--green); }
+    .t-amber { background: var(--amber-bg); color: var(--amber); }
+    .t-red { background: var(--red-bg); color: var(--red); }
+    .t-blue { background: var(--primary-tint); color: #1D4ED8; }
+    .t-gray { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+
+    .dot-sm { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle; border: 1px solid rgba(15,23,42,0.1); }
+    .user-cell { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .ava-box { position: relative; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; color: #FFFFFF; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); border: 1.5px solid #D4E5F7; }
+    .ava-box.ava-sm { width: 24px; height: 24px; font-size: 10.5px; }
+    .ava-box.ava-md { width: 32px; height: 32px; font-size: 12.5px; }
+    .ava-box.ava-lg { width: 42px; height: 42px; font-size: 15px; }
+    .ava-box.ava-guest { background: #E2E8F0; color: #475569; }
+    .ava-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ================= SEPARATED REAL-TIME LOG STREAM ================= */
+    .log-stream-head, .log-row {
+      display: grid;
+      grid-template-columns: 88px 104px 116px 168px minmax(0, 1fr) 115px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 16px;
+    }
+    .log-stream-head {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .log-list { max-height: 520px; overflow-y: auto; }
+    .log-row {
+      border-bottom: 1px solid #EEF4FA;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background-color .1s;
+    }
+    .log-row:hover { background: var(--bg); }
+    .log-row.selected { background: var(--surface-soft); box-shadow: inset 3px 0 0 var(--primary-deep); }
+    @keyframes rowFlash { 0% { background: #D0EAFB; } 100% { background: transparent; } }
+    .log-flash { animation: rowFlash 1.4s ease-out; }
+
+    .log-action { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-user { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Inspector Side Drawer */
+    .log-split { display: flex; }
+    .log-main { flex: 1; min-width: 0; }
+    .log-inspector { width: 290px; border-left: 1px solid var(--border); background: var(--bg); padding: 14px 16px; flex-shrink: 0; }
+    .insp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .insp-title { font-size: 13px; font-weight: 700; }
+    .insp-kv { margin-bottom: 10px; }
+    .insp-k { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .insp-v { font-size: 12.5px; color: var(--text); margin-top: 2px; word-break: break-word; }
+    .insp-raw { margin-top: 8px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; color: var(--text-2); white-space: pre-wrap; word-break: break-word; }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 20px 40px rgba(15,23,42,.15); }
+    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 90; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+    @media (max-width: 960px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; overflow-x: auto; }
+      .nav-item { width: auto; }
+      .sb-footer, .nav-group-label, .c2s-inline { display: none; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .log-stream-head, .log-row { grid-template-columns: 82px 92px 1fr; }
+      .log-col-hide { display: none; }
+      .log-split { flex-direction: column; }
+      .log-inspector { width: 100%; border-left: 0; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-screen">
+    <div class="login-box">
+      <div class="login-brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h.01"/><path d="M3 10h18"/></svg>
+        </div>
+        <div>
+          <h1 class="login-title">My Wallet Admin</h1>
+          <p class="login-sub">Trung tâm Quản lý &amp; Theo dõi Hệ thống</p>
+        </div>
+      </div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginId">Tài khoản Quản trị</label>
+          <input id="loginId" class="input" value="admin" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" type="password" class="input" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập Quản trị</button>
+      </form>
+      <div class="login-demo">
+        <span>Demo: <code class="mono">admin</code> / <code class="mono">Admin@123</code></span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="fillDemo()">Điền nhanh</button>
+      </div>
+      <div id="loginErr" class="err-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appView" class="shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="brand-mark">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
+          </div>
+          <div>
+            <div class="sb-title">My Wallet</div>
+            <div class="sb-env">Trang Quản trị</div>
+          </div>
+        </div>
+
+        <div class="nav-group-label">Điều khiển</div>
+        <nav class="nav-list" aria-label="Menu quản trị">
+          <button class="nav-item active" data-tab="connections" onclick="switchTab('connections')">
+            <span class="nav-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+              Thiết bị kết nối
+            </span>
+            <span class="nav-count" id="navCountOnline">0</span>
+          </button>
+
+          <button class="nav-item" data-tab="logs" onclick="switchTab('logs')">
+            <span class="nav-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              Nhật ký hoạt động
+            </span>
+            <span class="nav-count" id="navCountLogs">0</span>
+          </button>
+
+          <button class="nav-item" data-tab="users" onclick="switchTab('users')">
+            <span class="nav-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Người dùng
+            </span>
+            <span class="nav-count" id="navCountUsers">0</span>
+          </button>
+
+          <button class="nav-item" data-tab="categories" onclick="switchTab('categories')">
+            <span class="nav-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Danh mục
+            </span>
+            <span class="nav-count" id="navCountCats">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sb-footer">
+        <div class="sys-health">
+          <div class="sys-row"><span>Máy chủ</span><span class="sys-ok">Hoạt động tốt</span></div>
+          <div class="sys-row"><span>Lưu trữ</span><span class="sys-ok">Đã đồng bộ</span></div>
+          <div class="sys-row"><span>Thời gian chạy</span><span class="num" id="sbUptime">0s</span></div>
+        </div>
+        <div class="sb-user">
+          <div>
+            <div class="sb-user-name" id="sbAdminName">@admin</div>
+            <div class="sb-user-role">Quản trị viên</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="logout()">Thoát</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-heading" id="pageHeading">Thiết bị kết nối</h1>
+          <div class="c2s-inline" title="Mô hình kết nối Client tới Máy chủ">
+            <span>Ứng dụng &amp; Web</span>
+            <span class="c2s-sep">→</span>
+            <span>Máy chủ Ứng dụng</span>
+            <span class="c2s-sep">→</span>
+            <span>Kho Lưu trữ An toàn</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="btnLiveToggle" class="live-btn" onclick="toggleLive()" aria-pressed="true">
+            <span class="dot-live"></span>
+            <span id="liveText">Cập nhật trực tiếp</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="refreshAll()">Làm mới</button>
+          <button id="btnTopPrimary" class="btn btn-primary btn-sm hidden"></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Unified Root KPI Strip -->
+        <section class="kpi-strip" aria-label="Tổng quan hệ thống">
+          <div class="kpi-cell">
+            <div class="kpi-label">Thiết bị đang Online</div>
+            <div class="kpi-val" id="stOnline">0</div>
+            <div class="kpi-sub" id="stTracked">0 thiết bị đã kết nối</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Tổng lượt tương tác</div>
+            <div class="kpi-val" id="stReqs">0</div>
+            <div class="kpi-sub" id="stSyncTime">Đồng bộ tự động</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Tài khoản người dùng</div>
+            <div class="kpi-val" id="stUsers">0</div>
+            <div class="kpi-sub" id="stUsersSub">0 đang hoạt động</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Dữ liệu Ví &amp; Giao dịch</div>
+            <div class="kpi-val" id="stTxs">0</div>
+            <div class="kpi-sub" id="stDbSub">0 Ví · 0 Danh mục</div>
+          </div>
+        </section>
+
+        <!-- PANEL 1: CONNECTIONS -->
+        <section id="tab-connections" class="panel">
+          <div class="panel-bar">
+            <div class="panel-bar-left">
+              <strong>Danh sách tài khoản &amp; thiết bị kết nối</strong>
+              <span class="tag t-green"><span class="dot-sm"></span> Đang hoạt động</span>
+              <span class="tag t-amber">Chờ phản hồi</span>
+            </div>
+            <div class="panel-bar-right">
+              <input id="searchConn" class="search-input" placeholder="Tìm @tài khoản, App, Web..." oninput="renderConnections()" />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Trạng thái</th>
+                  <th>Tài khoản</th>
+                  <th>Kênh kết nối</th>
+                  <th>Hoạt động gần nhất</th>
+                  <th>Kết quả</th>
+                  <th>Lượt tương tác</th>
+                  <th>Thời gian</th>
+                  <th>Quản lý phiên</th>
+                </tr>
+              </thead>
+              <tbody id="tbConnections"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL 2: SEPARATED LOG TABS (APP / WEB / TRUY CẬP / THAO TÁC / HỆ THỐNG) -->
+        <section id="tab-logs" class="panel hidden">
+          <div class="panel-bar">
+            <div class="panel-bar-left">
+              <div class="seg-pills" role="tablist" aria-label="Phân loại nhật ký">
+                <button class="seg-btn active" onclick="setLogMode('ALL', this)">Tất cả <span class="seg-cnt" id="cntAll">0</span></button>
+                <button class="seg-btn" onclick="setLogMode('APP', this)">Trên App <span class="seg-cnt" id="cntApp">0</span></button>
+                <button class="seg-btn" onclick="setLogMode('WEB', this)">Trên Web <span class="seg-cnt" id="cntWeb">0</span></button>
+                <button class="seg-btn" onclick="setLogMode('ACCESS', this)">Lịch sử truy cập <span class="seg-cnt" id="cntAccess">0</span></button>
+                <button class="seg-btn" onclick="setLogMode('ACTION', this)">Thao tác dữ liệu <span class="seg-cnt" id="cntAction">0</span></button>
+                <button class="seg-btn" onclick="setLogMode('SYS', this)">Hệ thống <span class="seg-cnt" id="cntSys">0</span></button>
+              </div>
+            </div>
+            <div class="panel-bar-right">
+              <input id="logSearch" class="search-input" placeholder="Tìm @tuan, đăng nhập, ví..." oninput="renderLogs(false)" />
+              <button class="btn btn-ghost btn-sm" onclick="copyLogs()">Sao chép</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="clearLogs()">Xóa nhật ký</button>
+            </div>
+          </div>
+
+          <div class="log-split">
+            <div class="log-main">
+              <div class="log-stream-head">
+                <div>Thời gian</div>
+                <div>Kênh</div>
+                <div class="log-col-hide">Phân loại</div>
+                <div class="log-col-hide">Người thực hiện</div>
+                <div>Nội dung hoạt động</div>
+                <div class="log-col-hide">Trạng thái</div>
+              </div>
+              <div id="logList" class="log-list"></div>
+            </div>
+
+            <aside id="logInspector" class="log-inspector hidden" aria-label="Chi tiết nhật ký">
+              <div class="insp-head">
+                <span class="insp-title">Chi tiết hoạt động <span class="mono" id="inspSeq">#0</span></span>
+                <button class="btn btn-ghost btn-sm" onclick="closeInspector()">Đóng</button>
+              </div>
+              <div id="inspBody"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANEL 3: USERS -->
+        <section id="tab-users" class="panel hidden">
+          <div class="panel-bar">
+            <div class="panel-bar-left">
+              <strong>Danh sách tài khoản người dùng</strong>
+            </div>
+            <div class="panel-bar-right">
+              <input id="searchUser" class="search-input" placeholder="Tìm tên đăng nhập, email..." oninput="renderUsers()" />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Tài khoản</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Ví &amp; Số dư</th>
+                  <th>Giao dịch</th>
+                  <th>Ngày tham gia</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tbUsers"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL 4: CATEGORIES -->
+        <section id="tab-categories" class="panel hidden">
+          <div class="panel-bar">
+            <div class="panel-bar-left">
+              <strong>Tất cả danh mục (Hệ thống &amp; Người dùng)</strong>
+            </div>
+            <div class="panel-bar-right">
+              <input id="searchCat" class="search-input" placeholder="Tìm danh mục, người tạo..." oninput="renderCategories()" />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Tên danh mục</th>
+                  <th>Loại</th>
+                  <th>Phạm vi</th>
+                  <th>Biểu tượng</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tbCategories"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Modal</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Hủy</button>
+        <button class="btn btn-primary" id="modalSubmitBtn">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    const TOKEN_KEY = 'mw_admin_token';
+    const USER_KEY = 'mw_admin_user';
+
+    let activeTab = 'connections';
+    let liveEnabled = true;
+    let logMode = 'ALL';
+    let selectedLogSeq = null;
+    let highestSeenSeq = 0;
+
+    let connsCache = [];
+    let usersCache = [];
+    let catsCache = [];
+    let logsCache = [];
+    let pollTimer = null;
+
+    function token() { return localStorage.getItem(TOKEN_KEY); }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function fmtMoney(v) { return Number(v || 0).toLocaleString('en-US') + 'đ'; }
+    function fillDemo() {
+      document.getElementById('loginId').value = 'admin';
+      document.getElementById('loginPass').value = 'Admin@123';
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token()) headers['Authorization'] = 'Bearer ' + token();
+      const res = await fetch('/api/v1' + path, { ...opts, headers });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        if (!path.startsWith('/auth/')) logout();
+        throw new Error(body.message || 'Không có quyền truy cập quản trị');
+      }
+      if (!res.ok) throw new Error(body.message || ('Lỗi kết nối (' + res.status + ')'));
+      return body.data;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      try {
+        const res = await api('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: document.getElementById('loginId').value.trim(),
+            password: document.getElementById('loginPass').value
+          })
+        });
+        if (!res.user || res.user.role !== 'ADMIN') {
+          throw new Error('Tài khoản này không có quyền Quản trị.');
+        }
+        localStorage.setItem(TOKEN_KEY, res.accessToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+        enterApp(res.user);
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    function enterApp(user) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('sbAdminName').textContent = '@' + user.username;
+      refreshAll();
+      startPolling();
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (!liveEnabled) return;
+        loadOverview();
+        if (activeTab === 'connections') loadConnections();
+        else if (activeTab === 'logs') loadLogs(true);
+      }, 1500);
+    }
+
+    function toggleLive() {
+      liveEnabled = !liveEnabled;
+      const btn = document.getElementById('btnLiveToggle');
+      btn.classList.toggle('paused', !liveEnabled);
+      btn.setAttribute('aria-pressed', String(liveEnabled));
+      document.getElementById('liveText').textContent = liveEnabled ? 'Cập nhật trực tiếp' : 'Đã tạm dừng';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['connections', 'logs', 'users', 'categories'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+
+      const titles = {
+        connections: 'Thiết bị đang kết nối',
+        logs: 'Nhật ký hoạt động (App & Web)',
+        users: 'Quản lý Người dùng',
+        categories: 'Quản lý Tất cả Danh mục'
+      };
+      document.getElementById('pageHeading').textContent = titles[tab] || '';
+
+      const cta = document.getElementById('btnTopPrimary');
+      if (tab === 'users') {
+        cta.textContent = '+ Tạo tài khoản';
+        cta.classList.remove('hidden');
+        cta.onclick = openCreateUserModal;
+      } else if (tab === 'categories') {
+        cta.textContent = '+ Thêm danh mục';
+        cta.classList.remove('hidden');
+        cta.onclick = () => openCategoryModal(null);
+      } else {
+        cta.classList.add('hidden');
+      }
+
+      if (tab === 'connections') loadConnections();
+      if (tab === 'logs') loadLogs(false);
+      if (tab === 'users') loadUsers();
+      if (tab === 'categories') loadCategories();
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadOverview(), loadConnections(), loadLogs(false), loadUsers(), loadCategories()]);
+      document.getElementById('stSyncTime').textContent = 'Đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN');
+    }
+
+    async function loadOverview() {
+      try {
+        const d = await api('/admin/overview');
+        document.getElementById('stOnline').textContent = d.onlineClients;
+        document.getElementById('stTracked').textContent = `${d.trackedClients} thiết bị đã ghi nhận`;
+        document.getElementById('stReqs').textContent = Number(d.totalRequests).toLocaleString('en-US');
+        document.getElementById('stUsers').textContent = d.totalUsers;
+        document.getElementById('stUsersSub').textContent = `${d.activeUsers} đang hoạt động · ${d.adminUsers} Quản trị`;
+        document.getElementById('stTxs').textContent = d.totalTransactions;
+        document.getElementById('stDbSub').textContent = `${d.totalWallets} Ví · ${d.totalCategories} Danh mục`;
+        document.getElementById('navCountOnline').textContent = d.onlineClients;
+        document.getElementById('navCountUsers').textContent = d.totalUsers;
+        document.getElementById('navCountCats').textContent = d.totalCategories;
+        document.getElementById('sbUptime').textContent = d.uptimeSeconds + 's';
+      } catch (_) {}
+    }
+
+    function safeAvatarSrc(url) {
+      if (!url || typeof url !== 'string') return null;
+      const u = url.trim();
+      if (u.startsWith('data:image/') || u.startsWith('/uploads/') || u.startsWith('http://') || u.startsWith('https://')) {
+        return u;
+      }
+      return null;
+    }
+
+    function renderAvatar(avatarUrl, username, sizeCls = 'ava-sm') {
+      const cleanName = (username || 'G').trim();
+      const ch = cleanName.toLowerCase() === 'guest' ? 'K' : cleanName.charAt(0).toUpperCase();
+      const guestCls = cleanName.toLowerCase() === 'guest' ? 'ava-guest' : '';
+      const src = safeAvatarSrc(avatarUrl);
+      if (src) {
+        return `<span class="ava-box ${sizeCls}" data-init="${esc(ch)}"><img src="${esc(src)}" alt="${esc(cleanName)}" onerror="const p=this.parentNode;p.textContent=p.dataset.init||'U';" /></span>`;
+      }
+      return `<span class="ava-box ${sizeCls} ${guestCls}">${esc(ch)}</span>`;
+    }
+
+    /* ================= CONNECTIONS ================= */
+    function friendlyEndpoint(raw) {
+      if (!raw) return 'Đang kết nối';
+      if (raw.includes('/auth/health')) return 'Kiểm tra kết nối máy chủ';
+      if (raw.includes('/auth/login')) return 'Đăng nhập tài khoản';
+      if (raw.includes('/auth/register')) return 'Đăng ký tài khoản';
+      if (raw.includes('/transactions/batch-sync')) return 'Đồng bộ giao dịch';
+      if (raw.includes('/transactions')) return raw.startsWith('POST') ? 'Thêm giao dịch mới' : 'Xem giao dịch';
+      if (raw.includes('/wallets/transfer')) return 'Chuyển tiền ví';
+      if (raw.includes('/wallets')) return 'Xem số dư ví';
+      if (raw.includes('/categories')) return 'Tải danh mục';
+      if (raw.includes('/budgets')) return 'Quản lý ngân sách';
+      if (raw.includes('/users/me/avatar')) return 'Cập nhật ảnh đại diện';
+      if (raw.includes('/users/me/onboarding')) return 'Cập nhật hồ sơ & ảnh';
+      if (raw.includes('/users/me')) return 'Xem hồ sơ cá nhân';
+      if (raw.includes('/notifications')) return 'Kiểm tra thông báo';
+      if (raw.includes('/admin/overview')) return 'Theo dõi hệ thống';
+      if (raw.includes('/admin/connections')) return 'Xem thiết bị kết nối';
+      if (raw.includes('/admin/users')) return 'Quản lý người dùng';
+      if (raw.includes('/admin/categories')) return 'Quản lý danh mục';
+      if (raw.includes('/admin/logs')) return 'Xem nhật ký hoạt động';
+      return 'Thao tác trên hệ thống';
+    }
+
+    async function loadConnections() {
+      connsCache = await api('/admin/connections');
+      renderConnections();
+    }
+
+    function renderConnections() {
+      const q = document.getElementById('searchConn').value.trim().toLowerCase();
+      const rows = connsCache.filter(c => !q || `${c.username} ${c.clientType} ${c.lastEndpoint}`.toLowerCase().includes(q));
+      const tb = document.getElementById('tbConnections');
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Chưa có thiết bị kết nối phù hợp.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map(c => {
+        const stCls = c.state === 'ONLINE' ? 't-green' : (c.state === 'IDLE' ? 't-amber' : 't-gray');
+        const stLbl = c.state === 'ONLINE' ? 'Online' : (c.state === 'IDLE' ? 'Chờ' : 'Ngoại tuyến');
+        const isApp = (c.clientType || '').includes('App');
+        const cliCls = isApp ? 't-green' : ((c.clientType || '').includes('Web') ? 't-blue' : 't-gray');
+        const ok = c.lastStatus < 400;
+        const userLabel = c.username === 'guest' ? 'Khách' : '@' + c.username;
+        const roleLabel = c.role === 'ADMIN' ? 'Quản trị' : (c.role === 'USER' ? 'Thành viên' : 'Khách');
+
+        return `<tr>
+          <td><span class="tag ${stCls}"><span class="dot-sm"></span>${stLbl}</span></td>
+          <td><div class="user-cell">${renderAvatar(c.avatarUrl, c.username, 'ava-sm')}<strong>${esc(userLabel)}</strong> <span class="tag ${c.role==='ADMIN'?'t-blue':'t-gray'}">${roleLabel}</span></div></td>
+          <td><span class="tag ${cliCls}">${esc(c.clientType)}</span></td>
+          <td><strong>${esc(friendlyEndpoint(c.lastEndpoint))}</strong></td>
+          <td><span class="tag ${ok?'t-green':'t-red'}">${ok?'Thành công':'Bị từ chối'}</span> <span class="num" style="color:var(--muted);font-size:12px;">${c.lastLatencyMs}ms</span></td>
+          <td class="num"><strong>${c.requestCount}</strong> lượt</td>
+          <td class="num" style="color:var(--muted);font-size:12px;">${c.idleSeconds}s trước</td>
+          <td>${c.role!=='ADMIN' ? `<button class="btn btn-danger-soft btn-sm" onclick="kickConn('${esc(c.connectionId)}','${esc(c.username)}')">Ngắt &amp; Khóa</button>` : '<span style="color:var(--muted);font-size:12px;">Phiên quản trị</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function kickConn(connId, username) {
+      if (!confirm(`Ngắt phiên và khóa tài khoản @${username}?`)) return;
+      try {
+        await api(`/admin/connections/${connId}/kick`, { method: 'POST' });
+        showToast(`Đã khóa tài khoản @${username}`);
+        refreshAll();
+      } catch (e) { alert(e.message); }
+    }
+
+    /* ================= SEPARATED REAL-TIME LOG TABS ================= */
+    async function loadLogs(isPoll) {
+      const fresh = await api('/admin/logs?level=ALL');
+      document.getElementById('navCountLogs').textContent = fresh.length;
+      const newTopSeq = fresh.length ? fresh[0].seq : 0;
+      if (isPoll && newTopSeq === highestSeenSeq && fresh.length === logsCache.length) {
+        return;
+      }
+      const prevMax = highestSeenSeq;
+      logsCache = fresh;
+      if (newTopSeq > highestSeenSeq) highestSeenSeq = newTopSeq;
+      updateLogTabCounts();
+      renderLogs(isPoll ? prevMax : 0);
+    }
+
+    function updateLogTabCounts() {
+      let cApp = 0, cWeb = 0, cAcc = 0, cAct = 0, cSys = 0;
+      for (const r of logsCache) {
+        if (r.kind === 'SYS') { cSys++; continue; }
+        if (r.clientGroup === 'APP') cApp++;
+        if (r.clientGroup === 'WEB') cWeb++;
+        if (r.logCategory === 'ACCESS') cAcc++;
+        if (r.logCategory === 'ACTION') cAct++;
+      }
+      document.getElementById('cntAll').textContent = logsCache.length;
+      document.getElementById('cntApp').textContent = cApp;
+      document.getElementById('cntWeb').textContent = cWeb;
+      document.getElementById('cntAccess').textContent = cAcc;
+      document.getElementById('cntAction').textContent = cAct;
+      document.getElementById('cntSys').textContent = cSys;
+    }
+
+    function setLogMode(mode, btn) {
+      logMode = mode;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLogs(0);
+    }
+
+    function renderLogs(flashAfterSeq) {
+      const q = document.getElementById('logSearch').value.trim().toLowerCase();
+      const filtered = logsCache.filter(r => {
+        const isSys = r.kind === 'SYS';
+        if (logMode === 'APP' && r.clientGroup !== 'APP') return false;
+        if (logMode === 'WEB' && r.clientGroup !== 'WEB') return false;
+        if (logMode === 'ACCESS' && r.logCategory !== 'ACCESS') return false;
+        if (logMode === 'ACTION' && r.logCategory !== 'ACTION') return false;
+        if (logMode === 'SYS' && !isSys) return false;
+        if (q) {
+          const hay = `${r.timestamp} ${r.actionLabel||''} ${r.username||''} ${r.clientType||''} ${r.source} ${r.message}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('logList');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="padding:36px;text-align:center;color:var(--muted);">Chưa có nhật ký nào trong mục này.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const isSys = r.kind === 'SYS';
+        const timeShort = (r.timestamp || '').slice(0, 8);
+
+        let chanTag = '<span class="tag t-gray">Hệ thống</span>';
+        if (!isSys) {
+          if (r.clientGroup === 'APP') chanTag = '<span class="tag t-green">App Mobile</span>';
+          else if (r.clientGroup === 'WEB') chanTag = '<span class="tag t-blue">Trên Web</span>';
+          else chanTag = `<span class="tag t-gray">${esc(r.clientType || 'Khác')}</span>`;
+        }
+
+        let catTag = '<span class="tag t-gray">Máy chủ</span>';
+        if (!isSys) {
+          if (r.logCategory === 'ACTION') catTag = '<span class="tag t-blue">Thao tác</span>';
+          else catTag = '<span class="tag t-amber">Truy cập</span>';
+        } else if (r.level === 'WARN' || r.level === 'ERROR') {
+          catTag = '<span class="tag t-red">Cảnh báo</span>';
+        }
+
+        const actorHtml = isSys
+          ? `<div class="user-cell">${renderAvatar(null, 'S', 'ava-sm')}<span>Hệ thống</span></div>`
+          : `<div class="user-cell">${renderAvatar(r.avatarUrl, r.username, 'ava-sm')}<span style="overflow:hidden;text-overflow:ellipsis;">${r.username === 'guest' ? 'Khách' : '@' + esc(r.username)}</span></div>`;
+
+        const titleText = esc(r.actionLabel || r.message);
+
+        let stTag = '<span class="tag t-gray">Ghi nhận</span>';
+        if (!isSys && r.httpStatus != null) {
+          const ok = r.httpStatus < 400;
+          stTag = `<span class="tag ${ok?'t-green':'t-red'}">${ok?'Thành công':'Từ chối'} · ${r.latencyMs}ms</span>`;
+        } else if (r.level === 'WARN' || r.level === 'ERROR') {
+          stTag = `<span class="tag t-red">${esc(r.level)}</span>`;
+        }
+
+        const isNew = flashAfterSeq > 0 && r.seq > flashAfterSeq;
+        const isSel = selectedLogSeq === r.seq;
+
+        return `<div class="log-row ${isNew ? 'log-flash' : ''} ${isSel ? 'selected' : ''}" onclick="inspectLog(${r.seq})">
+          <div class="mono" style="color:var(--muted);font-size:12px;">${esc(timeShort)}</div>
+          <div>${chanTag}</div>
+          <div class="log-col-hide">${catTag}</div>
+          <div class="log-col-hide log-user">${actorHtml}</div>
+          <div class="log-action">${titleText}</div>
+          <div class="log-col-hide">${stTag}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function inspectLog(seq) {
+      const r = logsCache.find(x => x.seq === seq);
+      if (!r) return;
+      selectedLogSeq = seq;
+      renderLogs(0);
+      const isSys = r.kind === 'SYS';
+      const channelName = isSys ? 'Hệ thống' : (r.clientType || 'Ứng dụng');
+      const actor = isSys ? 'Máy chủ tự động' : (r.username === 'guest' ? 'Khách chưa đăng nhập' : '@' + r.username);
+      const categoryLabel = isSys ? 'Thông báo máy chủ' : (r.logCategory === 'ACTION' ? 'Thao tác dữ liệu' : 'Lịch sử truy cập');
+
+      document.getElementById('inspSeq').textContent = '#' + r.seq;
+      document.getElementById('inspBody').innerHTML = `
+        ${!isSys ? `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;">
+          ${renderAvatar(r.avatarUrl, r.username, 'ava-lg')}
+          <div><div style="font-weight:700;font-size:13.5px;">${esc(actor)}</div><div style="font-size:12px;color:var(--muted);">${esc(channelName)}</div></div>
+        </div>` : ''}
+        <div class="insp-kv"><div class="insp-k">Thời gian</div><div class="insp-v mono">${esc(r.timestamp)}</div></div>
+        <div class="insp-kv"><div class="insp-k">Kênh kết nối</div><div class="insp-v">${esc(channelName)}</div></div>
+        <div class="insp-kv"><div class="insp-k">Phân loại</div><div class="insp-v">${esc(categoryLabel)}</div></div>
+        <div class="insp-kv"><div class="insp-k">Tài khoản thực hiện</div><div class="insp-v"><strong>${esc(actor)}</strong></div></div>
+        <div class="insp-kv"><div class="insp-k">Hành động</div><div class="insp-v">${esc(r.actionLabel || r.message)}</div></div>
+        ${!isSys && r.httpStatus != null ? `<div class="insp-kv"><div class="insp-k">Trạng thái phản hồi</div><div class="insp-v">${r.httpStatus < 400 ? 'Thành công' : 'Bị từ chối'} (${r.latencyMs}ms)</div></div>` : ''}
+        <div class="insp-kv"><div class="insp-k">Chi tiết ghi nhận</div><div class="insp-raw">${esc(r.message)}</div></div>
+      `;
+      document.getElementById('logInspector').classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      selectedLogSeq = null;
+      document.getElementById('logInspector').classList.add('hidden');
+      renderLogs(0);
+    }
+
+    function copyLogs() {
+      const txt = logsCache.map(r => `[${r.timestamp}] [${r.clientType || 'Hệ thống'}] ${r.username ? '@'+r.username : ''} - ${r.actionLabel || r.message}`).join('\n');
+      navigator.clipboard?.writeText(txt);
+      showToast(`Đã sao chép ${logsCache.length} dòng nhật ký`);
+    }
+
+    async function clearLogs() {
+      await api('/admin/logs', { method: 'DELETE' });
+      highestSeenSeq = 0;
+      closeInspector();
+      showToast('Đã dọn dẹp nhật ký');
+      loadLogs(false);
+    }
+
+    /* ================= USERS ================= */
+    async function loadUsers() {
+      usersCache = await api('/admin/users');
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const q = document.getElementById('searchUser').value.trim().toLowerCase();
+      let meName = '';
+      try { meName = JSON.parse(localStorage.getItem(USER_KEY) || '{}').username || ''; } catch (_) {}
+      const filtered = usersCache.filter(u => !q || `${u.username} ${u.email} ${u.fullName}`.toLowerCase().includes(q));
+      document.getElementById('tbUsers').innerHTML = filtered.map(u => {
+        const isSelf = meName && u.username.toLowerCase() === meName.toLowerCase();
+        const roleLabel = u.role === 'ADMIN' ? 'Quản trị' : 'Thành viên';
+        const stLabel = u.status === 'ACTIVE' ? 'Hoạt động' : 'Đang khóa';
+        return `<tr>
+          <td class="mono" style="color:var(--muted);">#${u.id}</td>
+          <td>
+            <div class="user-cell" style="gap:10px;">
+              ${renderAvatar(u.avatarUrl, u.username, 'ava-md')}
+              <div><strong>@${esc(u.username)}</strong> · ${esc(u.fullName)}<div style="font-size:12px;color:var(--muted);">${esc(u.email)}</div></div>
+            </div>
+          </td>
+          <td><span class="tag ${u.role==='ADMIN'?'t-blue':'t-gray'}">${roleLabel}</span></td>
+          <td><span class="tag ${u.status==='ACTIVE'?'t-green':'t-red'}">${stLabel}</span></td>
+          <td class="num">${u.walletCount} ví · <strong>${fmtMoney(u.totalBalance)}</strong></td>
+          <td class="num">${u.txCount}</td>
+          <td class="mono" style="font-size:12px;color:var(--muted);">${esc(u.createdAt)}</td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              ${isSelf ? '<span class="tag t-blue">Phiên hiện tại</span>' : `
+                <button class="btn btn-warn-soft btn-sm" onclick="toggleStatus(${u.id},'${u.status}')">${u.status==='ACTIVE'?'Khóa':'Mở khóa'}</button>
+                <button class="btn btn-ghost btn-sm" onclick="toggleRole(${u.id},'${u.role}')">${u.role==='ADMIN'?'Hạ quyền':'Cấp Admin'}</button>
+                <button class="btn btn-ghost btn-sm" onclick="openNotifyModal(${u.id},'${esc(u.username)}')">Thông báo</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="deleteUser(${u.id},'${esc(u.username)}')">Xóa</button>
+              `}
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function toggleStatus(id, cur) {
+      const next = cur === 'ACTIVE' ? 'LOCKED' : 'ACTIVE';
+      try { await api(`/admin/users/${id}/status`, { method: 'PUT', body: JSON.stringify({ status: next }) }); showToast(next === 'LOCKED' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản'); loadUsers(); } catch (e) { alert(e.message); }
+    }
+    async function toggleRole(id, cur) {
+      const next = cur === 'ADMIN' ? 'USER' : 'ADMIN';
+      try { await api(`/admin/users/${id}/role`, { method: 'PUT', body: JSON.stringify({ role: next }) }); showToast('Đã cập nhật vai trò'); loadUsers(); } catch (e) { alert(e.message); }
+    }
+    async function deleteUser(id, uname) {
+      if (!confirm(`Xóa tài khoản @${uname}?`)) return;
+      try { await api(`/admin/users/${id}`, { method: 'DELETE' }); showToast('Đã xóa @' + uname); refreshAll(); } catch (e) { alert(e.message); }
+    }
+
+    /* ================= CATEGORIES ================= */
+    async function loadCategories() {
+      catsCache = await api('/admin/categories');
+      renderCategories();
+    }
+
+    function renderCategories() {
+      const q = document.getElementById('searchCat').value.trim().toLowerCase();
+      const filtered = catsCache.filter(c => !q || `${c.name} ${c.ownerUsername} ${c.type}`.toLowerCase().includes(q));
+      document.getElementById('tbCategories').innerHTML = filtered.map(c => `<tr>
+        <td class="mono" style="color:var(--muted);">#${c.id}</td>
+        <td><span class="swatch" style="background:${esc(c.colorHex)}"></span><strong>${esc(c.name)}</strong></td>
+        <td><span class="tag ${c.type==='INCOME'?'t-green':'t-red'}">${c.type==='INCOME'?'Thu nhập':'Chi tiêu'}</span></td>
+        <td><span class="tag ${c.isSystem?'t-blue':'t-amber'}">${c.isSystem?'Hệ thống chung':'@'+esc(c.ownerUsername)}</span></td>
+        <td><code class="mono" style="font-size:12px;">${esc(c.iconKey)}</code></td>
+        <td>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-ghost btn-sm" onclick="openCategoryModal(${c.id})">Sửa</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteCat(${c.id},'${esc(c.name)}')">Xóa</button>
+          </div>
+        </td>
+      </tr>`).join('');
+    }
+
+    async function deleteCat(id, name) {
+      if (!confirm(`Xóa danh mục '${name}'?`)) return;
+      try { await api(`/admin/categories/${id}`, { method: 'DELETE' }); showToast('Đã xóa danh mục ' + name); loadCategories(); loadOverview(); } catch (e) { alert(e.message); }
+    }
+
+    /* ================= MODALS ================= */
+    function openModal(title, html, onSubmit) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      const btn = document.getElementById('modalSubmitBtn');
+      const next = btn.cloneNode(true);
+      btn.parentNode.replaceChild(next, btn);
+      next.addEventListener('click', onSubmit);
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+
+    function openCreateUserModal() {
+      openModal('Tạo tài khoản mới', `
+        <div class="field"><label>Tên đăng nhập</label><input id="cuName" class="input" placeholder="nguyenvana"/></div>
+        <div class="field"><label>Email</label><input id="cuEmail" class="input" placeholder="vana@mywallet.vn"/></div>
+        <div class="field"><label>Họ và tên</label><input id="cuFull" class="input" placeholder="Nguyễn Văn A"/></div>
+        <div class="field"><label>Mật khẩu (>= 6 ký tự)</label><input id="cuPass" type="password" class="input"/></div>
+        <div class="field"><label>Vai trò</label><select id="cuRole" class="input"><option value="USER">Thành viên</option><option value="ADMIN">Quản trị viên</option></select></div>`, async () => {
+        try {
+          await api('/admin/users', { method: 'POST', body: JSON.stringify({
+            username: document.getElementById('cuName').value, email: document.getElementById('cuEmail').value,
+            fullName: document.getElementById('cuFull').value, password: document.getElementById('cuPass').value,
+            role: document.getElementById('cuRole').value
+          })});
+          closeModal(); showToast('Đã tạo tài khoản mới'); refreshAll();
+        } catch (e) { alert(e.message); }
+      });
+    }
+
+    function openNotifyModal(uid, uname) {
+      openModal(`Gửi thông báo tới @${uname}`, `
+        <div class="field"><label>Tiêu đề</label><input id="ntTitle" class="input" placeholder="Thông báo hệ thống"/></div>
+        <div class="field"><label>Nội dung</label><input id="ntBody" class="input" placeholder="Nội dung thông báo..."/></div>`, async () => {
+        try {
+          await api(`/admin/users/${uid}/notify`, { method: 'POST', body: JSON.stringify({
+            title: document.getElementById('ntTitle').value, content: document.getElementById('ntBody').value
+          })});
+          closeModal(); showToast('Đã gửi thông báo tới @' + uname);
+        } catch (e) { alert(e.message); }
+      });
+    }
+
+    function openCategoryModal(catId) {
+      const ex = catId ? catsCache.find(x => x.id === catId) : null;
+      openModal(ex ? `Sửa danh mục #${ex.id}` : 'Thêm danh mục mới', `
+        <div class="field"><label>Tên danh mục</label><input id="catName" class="input" value="${esc(ex?.name||'')}"/></div>
+        <div class="field"><label>Loại</label><select id="catType" class="input"><option value="EXPENSE" ${ex?.type==='EXPENSE'?'selected':''}>Chi tiêu</option><option value="INCOME" ${ex?.type==='INCOME'?'selected':''}>Thu nhập</option></select></div>
+        <div class="field"><label>Biểu tượng</label><input id="catIcon" class="input" value="${esc(ex?.iconKey||'more')}"/></div>
+        <div class="field"><label>Màu hiển thị</label><input id="catColor" type="color" class="input" style="padding:3px;" value="${esc(ex?.colorHex||'#3B82F6')}"/></div>
+        <div class="field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="catSys" ${(ex?ex.isSystem:true)?'checked':''}/> Danh mục Hệ thống</label></div>`, async () => {
+        try {
+          const body = JSON.stringify({
+            name: document.getElementById('catName').value, type: document.getElementById('catType').value,
+            iconKey: document.getElementById('catIcon').value, colorHex: document.getElementById('catColor').value,
+            isSystem: document.getElementById('catSys').checked
+          });
+          if (ex) { await api(`/admin/categories/${ex.id}`, { method: 'PUT', body }); showToast('Đã cập nhật danh mục'); }
+          else { await api('/admin/categories', { method: 'POST', body }); showToast('Đã thêm danh mục'); }
+          closeModal(); loadCategories(); loadOverview();
+        } catch (e) { alert(e.message); }
+      });
+    }
+
+    (function init() {
+      const raw = localStorage.getItem(USER_KEY);
+      if (token() && raw) {
+        try { const u = JSON.parse(raw); if (u.role === 'ADMIN') enterApp(u); } catch (_) {}
+      }
+    })();
+  </script>
+</body>
+</html>
